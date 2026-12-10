@@ -31,4 +31,4 @@ mobile_app/ios/
 mobile_app/dist/
 
 # Render
-.render/
+.render/".env" 
