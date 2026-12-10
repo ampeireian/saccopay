@@ -32,3 +32,5 @@ mobile_app/dist/
 
 # Render
 .render/".env" 
+.env
+db.sqlite3
