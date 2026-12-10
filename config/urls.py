@@ -2,7 +2,7 @@
 from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import RedirectView
-
+from saccos.views_cron import run_daily_crons
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("accounts.urls")),
@@ -18,3 +18,7 @@ urlpatterns = [
 ]
 
 handler403 = "saccos.views.permission_denied_view"
+
+urlpatterns += [
+    path("cron/run-daily/", run_daily_crons, name="cron_run_daily"),
+]
