@@ -10,11 +10,7 @@ from django.views.decorators.http import require_POST
 
 
 def _authorized(request) -> bool:
-    """
-    Require a shared secret via `X-Cron-Token` header.
-    Falls back to `?token=` query param — some free schedulers don't
-    support custom headers.
-    """
+    """Require a shared secret via X-Cron-Token header or ?token= query param."""
     expected = os.environ.get("CRON_SECRET", "")
     if not expected:
         return False
@@ -30,13 +26,12 @@ def _authorized(request) -> bool:
 def run_daily_crons(request):
     """
     POST /cron/run-daily/
-    Runs all three daily commands in one request. Called by cron-job.org.
+    Runs all three daily commands. Called by cron-job.org or similar.
     """
     if not _authorized(request):
         return JsonResponse({"detail": "Unauthorized"}, status=401)
 
     from io import StringIO
-
     buf = StringIO()
     results = {}
 

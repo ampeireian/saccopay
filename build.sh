@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Render build script — runs on every deploy.
+# Render.com build script — runs on every deploy.
 set -o errexit
 set -o pipefail
 set -o nounset
