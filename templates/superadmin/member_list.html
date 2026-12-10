@@ -1,0 +1,57 @@
+{% extends "base/base.html" %}
+{% block title %}Members · {{ sacco.name }}{% endblock %}
+{% block page_title %}{{ sacco.name }} — Members{% endblock %}
+
+{% block content %}
+  <div class="alert alert-warn mb-4">
+    ⚠ You are acting as platform owner on behalf of <strong>{{ sacco.name }}</strong>.
+    Every action here is logged to the audit trail.
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <form method="get" class="flex gap-2">
+        <input type="search" name="q" class="input"
+               placeholder="Search name, phone or member #" value="{{ query }}" style="width: 280px;">
+        <button type="submit" class="btn btn-secondary">Search</button>
+      </form>
+      <a href="{% url 'superadmin_member_create' sacco.id %}" class="btn btn-primary">➕ Add member</a>
+    </div>
+
+    {% if members %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Member #</th>
+              <th>Name</th>
+              <th>Phone</th>
+              <th class="table-num">Balance</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in members %}
+              <tr>
+                <td class="mono">{{ m.obj.member_number|default:"—" }}</td>
+                <td><strong>{{ m.obj.full_name }}</strong></td>
+                <td class="mono">{{ m.obj.phone_number }}</td>
+                <td class="table-num">UGX {{ m.balance|floatformat:0 }}</td>
+                <td class="text-right">
+                  <a href="{% url 'superadmin_member_detail' sacco.id m.obj.id %}"
+                     class="btn btn-sm btn-secondary">View</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="icon">👥</div>
+        <div class="title">No members yet</div>
+        <a href="{% url 'superadmin_member_create' sacco.id %}" class="btn btn-primary">Add first member</a>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

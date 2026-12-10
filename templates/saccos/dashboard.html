@@ -1,0 +1,114 @@
+{% extends "base/base.html" %}
+{% block title %}Dashboard · SaccoPay{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+  {% if request.user.sub_role == "CHAIRPERSON" and pending_loans %}
+    <div class="alert alert-warn mb-4">
+      <span>⚠</span>
+      <div>
+        <strong>{{ pending_loans }} loan{{ pending_loans|pluralize }}</strong> awaiting your approval.
+        <a href="{% url 'loan_list' %}?status=PENDING_APPROVAL" class="btn btn-sm btn-warn" style="margin-left: 12px;">Review</a>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="kpi-grid" style="margin-bottom: 24px;">
+    <div class="kpi accent-blue">
+      <div class="label">Total savings</div>
+      <div class="value">UGX {{ total_savings|floatformat:0 }}</div>
+    </div>
+    <div class="kpi accent-yellow">
+      <div class="label">Loans outstanding</div>
+      <div class="value">UGX {{ total_loans_out|floatformat:0 }}</div>
+    </div>
+    <div class="kpi accent-green">
+      <div class="label">Members</div>
+      <div class="value">{{ members_count }}</div>
+    </div>
+    <div class="kpi {% if pending_loans %}accent-yellow{% else %}accent-green{% endif %}">
+      <div class="label">Loans pending approval</div>
+      <div class="value">{{ pending_loans }}</div>
+    </div>
+  </div>
+
+  <div class="grid-cols-2" style="margin-bottom: 24px;">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Recent transactions</h2>
+        <a href="{% url 'transaction_list' %}" class="btn btn-sm btn-ghost">View all →</a>
+      </div>
+      {% if recent_txns %}
+        <table class="table" style="font-size: 13px;">
+          <thead><tr><th>Date</th><th>Member</th><th>Type</th><th class="table-num">Amount</th></tr></thead>
+          <tbody>
+            {% for t in recent_txns %}
+              <tr>
+                <td>{{ t.occurred_on|date:"d M" }}</td>
+                <td>{{ t.member.full_name|truncatechars:20 }}</td>
+                <td>{{ t.get_type_display }}</td>
+                <td class="table-num">UGX {{ t.amount|floatformat:0 }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state" style="padding: 24px;">
+          <div class="title">No transactions yet</div>
+          <div class="desc">Record the first deposit to see it here.</div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Recent loans</h2>
+        <a href="{% url 'loan_list' %}" class="btn btn-sm btn-ghost">View all →</a>
+      </div>
+      {% if recent_loans %}
+        <table class="table" style="font-size: 13px;">
+          <thead><tr><th>#</th><th>Member</th><th>Status</th><th class="table-num">Outstanding</th></tr></thead>
+          <tbody>
+            {% for l in recent_loans %}
+              <tr>
+                <td class="mono">{{ l.loan_number }}</td>
+                <td>{{ l.member.full_name|truncatechars:20 }}</td>
+                <td>
+                  {% if l.status == "PENDING_APPROVAL" %}<span class="badge badge-yellow">Pending</span>
+                  {% elif l.status == "ACTIVE" %}<span class="badge badge-green">Active</span>
+                  {% elif l.status == "PAID" %}<span class="badge badge-blue">Paid</span>
+                  {% elif l.status == "REJECTED" %}<span class="badge badge-red">Rejected</span>
+                  {% else %}<span class="badge">{{ l.get_status_display }}</span>{% endif %}
+                </td>
+                <td class="table-num">UGX {{ l.outstanding_balance|floatformat:0 }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state" style="padding: 24px;">
+          <div class="title">No loans yet</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Quick actions</h2>
+    </div>
+    <div class="flex gap-3" style="flex-wrap: wrap;">
+      {% if request.user.sub_role == "TREASURER" %}
+        <a href="{% url 'deposit_create' %}" class="btn btn-primary">💰 Record deposit</a>
+        <a href="{% url 'withdrawal_create' %}" class="btn btn-secondary">💸 Record withdrawal</a>
+        <a href="{% url 'member_create' %}" class="btn btn-secondary">➕ Add member</a>
+        <a href="{% url 'loan_create' %}" class="btn btn-secondary">📝 New loan</a>
+      {% endif %}
+      {% if request.user.sub_role == "CHAIRPERSON" %}
+        <a href="{% url 'loan_list' %}?status=PENDING_APPROVAL" class="btn btn-warn">⚠ Approve loans ({{ pending_loans }})</a>
+      {% endif %}
+      <a href="{% url 'analytics_dashboard' %}" class="btn btn-ghost">📈 Analytics</a>
+      <a href="{% url 'reports_index' %}" class="btn btn-ghost">📄 Reports</a>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,68 @@
+ 
+{% extends "base/base.html" %}
+{% block title %}Announcements · SaccoPay{% endblock %}
+{% block page_title %}Announcements{% endblock %}
+
+{% block content %}
+  <div class="grid-cols-2">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Publish new</h2></div>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger mb-4">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+
+        <div class="form-field">
+          <label for="id_title">Title *</label>
+          <input type="text" name="title" id="id_title" class="input" required
+                 maxlength="160" value="{{ form.title.value|default:'' }}">
+          {% if form.title.errors %}<div class="error">{{ form.title.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="id_body">Body *</label>
+          <textarea name="body" id="id_body" class="textarea" rows="5" required>{{ form.body.value|default:'' }}</textarea>
+          {% if form.body.errors %}<div class="error">{{ form.body.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="form-field">
+          <label style="display: flex; gap: 8px; align-items: center;">
+            <input type="checkbox" name="is_pinned" id="id_is_pinned"
+                   {% if form.is_pinned.value %}checked{% endif %}>
+            Pin to top
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Publish</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Published ({{ announcements|length }})</h2>
+      </div>
+      {% if announcements %}
+        {% for a in announcements %}
+          <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+            <div class="flex justify-between items-center">
+              <strong>{% if a.is_pinned %}📌 {% endif %}{{ a.title }}</strong>
+              <form method="post" action="{% url 'announcement_delete' a.id %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-ghost"
+                        onclick="return confirm('Delete this announcement?');">Delete</button>
+              </form>
+            </div>
+            <p class="muted" style="margin-top: 4px;">{{ a.body|truncatechars:180 }}</p>
+            <small class="muted">{{ a.published_at|date:"d M Y H:i" }}</small>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state" style="padding: 24px;">
+          <div class="title">No announcements yet</div>
+          <div class="desc">Publish the first one to reach all members.</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

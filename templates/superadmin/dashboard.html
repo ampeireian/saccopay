@@ -1,0 +1,79 @@
+{% extends "base/base.html" %}
+{% block title %}Platform · SaccoPay{% endblock %}
+{% block page_title %}Platform Overview{% endblock %}
+
+{% block content %}
+  <div class="kpi-grid" style="margin-bottom: 24px;">
+    <div class="kpi accent-green">
+      <div class="label">Total SACCOs</div>
+      <div class="value">{{ counts.total }}</div>
+    </div>
+    <div class="kpi accent-green">
+      <div class="label">Active</div>
+      <div class="value">{{ counts.active }}</div>
+    </div>
+    <div class="kpi accent-yellow">
+      <div class="label">In Grace</div>
+      <div class="value">{{ counts.grace }}</div>
+    </div>
+    <div class="kpi accent-red">
+      <div class="label">Locked</div>
+      <div class="value">{{ counts.locked }}</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">SACCOs</h2>
+      <a href="{% url 'sacco_create' %}" class="btn btn-primary">➕ New SACCO</a>
+    </div>
+
+    {% if saccos %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Name</th>
+              <th>District</th>
+              <th>Status</th>
+              <th>Expiry</th>
+              <th>Days left</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in saccos %}
+              <tr>
+                <td class="mono">{{ s.sacco_code }}</td>
+                <td><strong>{{ s.name }}</strong></td>
+                <td>{{ s.district|default:"—" }}</td>
+                <td>
+                  {% if s.license_status == "ACTIVE" %}
+                    <span class="badge badge-green badge-dot">Active</span>
+                  {% elif s.license_status == "GRACE" %}
+                    <span class="badge badge-yellow badge-dot">Grace</span>
+                  {% else %}
+                    <span class="badge badge-red badge-dot">Locked</span>
+                  {% endif %}
+                </td>
+                <td>{{ s.subscription_expiry|date:"d M Y" }}</td>
+                <td class="table-num">{{ s.days_until_lockout }}</td>
+                <td class="text-right">
+                  <a href="{% url 'sacco_detail' s.id %}" class="btn btn-sm btn-secondary">Open</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="icon">🏛️</div>
+        <div class="title">No SACCOs yet</div>
+        <div class="desc">Create the first SACCO to start onboarding members.</div>
+        <a href="{% url 'sacco_create' %}" class="btn btn-primary">Create SACCO</a>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

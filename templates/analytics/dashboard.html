@@ -1,0 +1,126 @@
+{% extends "base/base.html" %}
+{% load static %}
+{% block title %}Analytics · SaccoPay{% endblock %}
+{% block page_title %}Analytics{% endblock %}
+
+{% block content %}
+  <div class="kpi-grid" style="margin-bottom: 24px;">
+    <div class="kpi accent-blue">
+      <div class="label">Members</div>
+      <div class="value">{{ members_count }}</div>
+      <div class="meta">+{{ new_members_this_month }} this month</div>
+    </div>
+    <div class="kpi accent-green">
+      <div class="label">Repayment rate</div>
+      <div class="value">{{ repayment_rate }}%</div>
+    </div>
+    <div class="kpi">
+      <div class="label">SMS cost (this month)</div>
+      <div class="value">UGX {{ sms_cost|floatformat:0 }}</div>
+    </div>
+  </div>
+
+  <div class="grid-cols-2" style="margin-bottom: 24px;">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Savings trend (12 months)</h2></div>
+      <div style="height: 280px;"><canvas id="savingsChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Loan portfolio</h2></div>
+      <div style="height: 280px;"><canvas id="portfolioChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-cols-2">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Member growth</h2></div>
+      <div style="height: 280px;"><canvas id="memberChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Top 10 savers</h2></div>
+      <div style="height: 280px;"><canvas id="topSaversChart"></canvas></div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  const GREEN = "#2E8B57", GREEN_SOFT = "rgba(46,139,87,0.15)";
+  const BLUE = "#0E7490", YELLOW = "#F59E0B", RED = "#DC2626";
+
+  async function load(url) {
+    const r = await fetch(url, { headers: { "Accept": "application/json" } });
+    return await r.json();
+  }
+
+  (async () => {
+    // 1. Savings trend — line
+    const st = await load("{% url 'analytics_savings_trend' %}");
+    new Chart(document.getElementById("savingsChart"), {
+      type: "line",
+      data: {
+        labels: st.labels,
+        datasets: [{
+          label: "Net savings (UGX)",
+          data: st.data,
+          borderColor: GREEN,
+          backgroundColor: GREEN_SOFT,
+          fill: true,
+          tension: 0.3,
+          pointBackgroundColor: GREEN,
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    // 2. Portfolio — doughnut
+    const lp = await load("{% url 'analytics_loan_portfolio' %}");
+    new Chart(document.getElementById("portfolioChart"), {
+      type: "doughnut",
+      data: {
+        labels: lp.labels,
+        datasets: [{
+          data: lp.data,
+          backgroundColor: lp.colors,
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    // 3. Member growth — bar
+    const mg = await load("{% url 'analytics_member_growth' %}");
+    new Chart(document.getElementById("memberChart"), {
+      type: "bar",
+      data: {
+        labels: mg.labels,
+        datasets: [{
+          label: "New members",
+          data: mg.data,
+          backgroundColor: BLUE,
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    // 4. Top savers — horizontal bar
+    const ts = await load("{% url 'analytics_top_savers' %}");
+    new Chart(document.getElementById("topSaversChart"), {
+      type: "bar",
+      data: {
+        labels: ts.labels,
+        datasets: [{
+          label: "Balance (UGX)",
+          data: ts.data,
+          backgroundColor: GREEN,
+        }]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+      }
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,183 @@
+{% extends "base/base.html" %}
+{% block title %}{{ sacco.name }} · SaccoPay{% endblock %}
+{% block page_title %}{{ sacco.name }}{% endblock %}
+
+{% block content %}
+  {% if new_pins %}
+    <div class="alert alert-success mb-4" style="flex-direction: column; align-items: stretch; gap: 8px;">
+      <strong>✅ Save these PINs now — they are shown only once.</strong>
+      {% if new_pins.chair %}
+        <div><strong>{{ new_pins.chair.name }}</strong> ({{ new_pins.chair.phone }}) — PIN: <span class="mono">{{ new_pins.chair.pin }}</span></div>
+      {% endif %}
+      {% if new_pins.treasurer %}
+        <div><strong>{{ new_pins.treasurer.name }}</strong> ({{ new_pins.treasurer.phone }}) — PIN: <span class="mono">{{ new_pins.treasurer.pin }}</span></div>
+      {% endif %}
+      {% if new_pins.reset %}
+        <div><strong>{{ new_pins.reset.name }}</strong> ({{ new_pins.reset.phone }}) — New PIN: <span class="mono">{{ new_pins.reset.pin }}</span></div>
+      {% endif %}
+      <div><small>The same PINs have been sent via SMS.</small></div>
+    </div>
+  {% endif %}
+
+  <div class="kpi-grid" style="margin-bottom: 24px;">
+    <div class="kpi">
+      <div class="label">Code</div>
+      <div class="value mono">{{ sacco.sacco_code }}</div>
+    </div>
+    <div class="kpi">
+      <div class="label">License</div>
+      <div class="value">
+        {% if sacco.license_status == "ACTIVE" %}
+          <span class="badge badge-green badge-dot">Active</span>
+        {% elif sacco.license_status == "GRACE" %}
+          <span class="badge badge-yellow badge-dot">Grace</span>
+        {% else %}
+          <span class="badge badge-red badge-dot">Locked</span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="label">Subscription ends</div>
+      <div class="value">{{ sacco.subscription_expiry|date:"d M Y" }}</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Days until lockout</div>
+      <div class="value">{{ sacco.days_until_lockout }}</div>
+      <div class="meta">Grace ends {{ sacco.grace_expires_at|date:"d M Y" }}</div>
+    </div>
+  </div>
+
+  <div class="grid-cols-2" style="margin-bottom: 24px;">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Extend license</h2>
+      </div>
+      <form method="post" action="{% url 'sacco_extend' sacco.id %}">
+        {% csrf_token %}
+        <div class="form-field">
+          <label for="id_new_expiry">New expiry</label>
+          <input type="date" name="new_expiry" id="id_new_expiry" class="input" required
+                 value="{{ extend_form.new_expiry.value|default:'' }}">
+        </div>
+        <button type="submit" class="btn btn-primary">Extend license</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Emergency controls</h2>
+      </div>
+
+      {% if sacco.is_forced_lock %}
+        <form method="post" action="{% url 'sacco_unlock' sacco.id %}" style="margin-bottom: 12px;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-secondary btn-block">🔓 Unlock early</button>
+        </form>
+      {% else %}
+        <form method="post" action="{% url 'sacco_force_lock' sacco.id %}" style="margin-bottom: 12px;">
+          {% csrf_token %}
+          <div class="form-field">
+            <label for="id_reason">Reason</label>
+            <input type="text" name="reason" id="id_reason" class="input" maxlength="300"
+                   placeholder="Optional — logged in audit trail">
+          </div>
+          <button type="submit" class="btn btn-danger btn-block"
+                  onclick="return confirm('Force-lock {{ sacco.name }} immediately?');">
+            🔒 Force lock now
+          </button>
+        </form>
+      {% endif %}
+
+      <form method="post" action="{% url 'sacco_toggle' sacco.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ghost btn-block"
+                onclick="return confirm('Toggle SACCO active state?');">
+          {% if sacco.is_active %}Deactivate{% else %}Activate{% endif %} SACCO
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Administrators</h2>
+    </div>
+    {% if admins %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Role</th>
+              <th>Last login</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in admins %}
+              <tr>
+                <td><strong>{{ a.full_name }}</strong></td>
+                <td class="mono">{{ a.phone_number }}</td>
+                <td><span class="badge">{{ a.role_label }}</span></td>
+                <td>{% if a.last_login %}{{ a.last_login|date:"d M Y H:i" }}{% else %}<span class="muted">Never</span>{% endif %}</td>
+                <td class="text-right">
+                  <form method="post" action="{% url 'sacco_reset_admin_pin' sacco.id a.id %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-warn"
+                            onclick="return confirm('Generate new PIN for {{ a.full_name }}?');">
+                      Reset PIN
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="title">No admins yet</div>
+      </div>
+    {% endif %}
+  </div>
+
+    <div class="card" style="margin-top: 24px;">
+    <div class="card-header">
+      <h2 class="card-title">Members</h2>
+      <a href="{% url 'superadmin_member_list' sacco.id %}" class="btn btn-primary">
+        👥 Manage members
+      </a>
+    </div>
+    <p class="muted">{{ members_count }} total.</p>
+  </div>
+
+  <div class="card" style="margin-top: 24px;">
+    <div class="card-header">
+      <h2 class="card-title">Recent SMS</h2>
+    </div>
+    {% if recent_sms %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>When</th><th>Phone</th><th>Template</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for l in recent_sms %}
+              <tr>
+                <td>{{ l.created_at|date:"d M H:i" }}</td>
+                <td class="mono">{{ l.phone }}</td>
+                <td>{{ l.template_name|default:"—" }}</td>
+                <td>
+                  {% if l.status == "SENT" %}<span class="badge badge-green">{{ l.status }}</span>
+                  {% elif l.status == "FAILED" %}<span class="badge badge-red">{{ l.status }}</span>
+                  {% else %}<span class="badge">{{ l.status }}</span>{% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">No SMS sent yet.</p>
+    {% endif %}
+  </div>
+{% endblock %}

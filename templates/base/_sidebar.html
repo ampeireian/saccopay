@@ -1,0 +1,52 @@
+{% load static %}
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">S</div>
+    <div>
+      <div style="font-weight:700;">SaccoPay</div>
+      <div style="font-size:11px;opacity:.7;">{{ request.sacco.name|default:"Platform" }}</div>
+    </div>
+  </div>
+
+  {% if request.user.role == "SUPER_ADMIN" %}
+    <a href="{% url 'superadmin_dashboard' %}" class="{% if request.resolver_match.url_name == 'superadmin_dashboard' %}active{% endif %}">🏛️ SACCOs</a>
+    <a href="{% url 'superadmin_sms_log' %}">✉️ SMS Log</a>
+    <a href="{% url 'superadmin_audit_log' %}">📋 Audit Log</a>
+  {% else %}
+    <div class="section-label">Overview</div>
+    <a href="{% url 'sacco_dashboard' %}" class="{% if request.resolver_match.url_name == 'sacco_dashboard' %}active{% endif %}">📊 Dashboard</a>
+    <a href="{% url 'analytics_dashboard' %}">📈 Analytics</a>
+
+    <div class="section-label">Money</div>
+    <a href="{% url 'transaction_list' %}">💰 Savings</a>
+    {% if request.user.sub_role == "TREASURER" %}
+      <a href="{% url 'deposit_create' %}">➕ Record Deposit</a>
+      <a href="{% url 'withdrawal_create' %}">➖ Withdrawal</a>
+    {% endif %}
+    <a href="{% url 'loan_list' %}">📝 Loans</a>
+    {% if request.user.sub_role == "TREASURER" %}
+      <a href="{% url 'loan_create' %}">➕ New Loan</a>
+    {% endif %}
+
+    <div class="section-label">People</div>
+    <a href="{% url 'member_list' %}">👥 Members</a>
+    {% if request.user.sub_role == "TREASURER" %}
+      <a href="{% url 'member_create' %}">➕ Add Member</a>
+    {% endif %}
+
+    <div class="section-label">Content</div>
+    <a href="{% url 'announcement_manage' %}">📢 Announcements</a>
+
+    <div class="section-label">Reports</div>
+    <a href="{% url 'reports_index' %}">📄 Reports</a>
+    <a href="{% url 'send_custom_sms' %}">✉️ Send SMS</a>
+    <a href="{% url 'audit_log' %}">📋 Audit Log</a>
+    <a href="{% url 'sms_log' %}">✉️ SMS Log</a>
+  {% endif %}
+
+  <div style="flex:1;"></div>
+  <form method="post" action="{% url 'logout' %}" style="margin:0;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-ghost" style="color:#cfe3d3;width:100%;justify-content:flex-start;">↩️ Logout</button>
+  </form>
+</aside>

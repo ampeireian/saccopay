@@ -1,0 +1,29 @@
+{
+  "appId": "ug.saccopay.app",
+  "appName": "SaccoPay",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "hostname": "app.saccopay.ug",
+    "allowNavigation": [
+      "app.saccopay.ug",
+      "saccopay.ug",
+      "*.onrender.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1000,
+      "launchAutoHide": true,
+      "backgroundColor": "#0F3D1F",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    }
+  }
+}

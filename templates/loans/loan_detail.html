@@ -1,0 +1,156 @@
+{% extends "base/base.html" %}
+{% block title %}Loan {{ loan.loan_number }} · SaccoPay{% endblock %}
+{% block page_title %}Loan {{ loan.loan_number }}{% endblock %}
+
+{% block content %}
+  <div class="kpi-grid" style="margin-bottom: 24px;">
+    <div class="kpi accent-yellow">
+      <div class="label">Outstanding</div>
+      <div class="value">UGX {{ loan.outstanding_balance|floatformat:0 }}</div>
+      <div class="meta">of UGX {{ loan.total_payable|floatformat:0 }}</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Status</div>
+      <div class="value">
+        {% if loan.status == "PENDING_APPROVAL" %}<span class="badge badge-yellow">Pending</span>
+        {% elif loan.status == "ACTIVE" %}<span class="badge badge-green">Active</span>
+        {% elif loan.status == "PAID" %}<span class="badge badge-blue">Paid</span>
+        {% elif loan.status == "REJECTED" %}<span class="badge badge-red">Rejected</span>
+        {% else %}<span class="badge">{{ loan.get_status_display }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="label">Member</div>
+      <div class="value" style="font-size: 1rem;">{{ loan.member.full_name }}</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Due</div>
+      <div class="value" style="font-size: 1rem;">{{ loan.due_date|date:"d M Y"|default:"—" }}</div>
+    </div>
+  </div>
+
+  {% if loan.status == "PENDING_APPROVAL" %}
+    {% if request.user.sub_role == "CHAIRPERSON" %}
+      <div class="card" style="margin-bottom: 24px;">
+        <div class="card-header"><h2 class="card-title">Approval decision</h2></div>
+        <div class="flex gap-3">
+          <form method="post" action="{% url 'loan_approve' loan.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">✓ Approve</button>
+          </form>
+          <button type="button" class="btn btn-danger" data-modal-open="reject-modal">✗ Reject</button>
+        </div>
+      </div>
+    {% else %}
+      <div class="alert alert-info mb-4">
+        ⏳ This loan is awaiting Chairperson approval.
+      </div>
+    {% endif %}
+  {% endif %}
+
+  {% if loan.status == "REJECTED" %}
+    <div class="alert alert-danger mb-4">
+      <strong>Rejected.</strong> {{ loan.rejection_reason }}
+    </div>
+  {% endif %}
+
+  {% if loan.status == "ACTIVE" and request.user.sub_role == "TREASURER" %}
+    <div class="card" style="margin-bottom: 24px;">
+      <div class="card-header"><h2 class="card-title">Record repayment</h2></div>
+      <form method="post" action="{% url 'loan_repay' loan.id %}">
+        {% csrf_token %}
+        <div class="grid-cols-2">
+          <div class="form-field">
+            <label for="id_amount">Amount (UGX) *</label>
+            {{ repay_form.amount }}
+          </div>
+          <div class="form-field">
+            <label for="id_method">Method</label>
+            {{ repay_form.method }}
+          </div>
+        </div>
+        <div class="grid-cols-2">
+          <div class="form-field">
+            <label for="id_paid_on">Date</label>
+            {{ repay_form.paid_on }}
+          </div>
+          <div class="form-field">
+            <label for="id_reference">Reference</label>
+            {{ repay_form.reference }}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Record repayment</button>
+      </form>
+    </div>
+  {% endif %}
+
+  <div class="card" style="margin-bottom: 24px;">
+    <div class="card-header"><h2 class="card-title">Repayments</h2></div>
+    {% if loan.repayments.exists %}
+      <table class="table">
+        <thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>By</th><th></th></tr></thead>
+        <tbody>
+          {% for r in loan.repayments.all %}
+            <tr>
+              <td>{{ r.paid_on|date:"d M Y" }}</td>
+              <td class="table-num">UGX {{ r.amount|floatformat:0 }}{% if r.is_reversal %} <span class="badge badge-yellow">REV</span>{% endif %}</td>
+              <td>{{ r.get_method_display }}</td>
+              <td>{{ r.recorded_by.full_name|default:"—" }}</td>
+              <td class="text-right">
+                {% if request.user.sub_role == "TREASURER" and not r.is_reversal and not r.reversed_by.exists %}
+                  <form method="post" action="{% url 'repayment_reverse' loan.id r.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="reason" value="Reversed from loan detail">
+                    <button type="submit" class="btn btn-sm btn-warn"
+                            onclick="return confirm('Reverse this repayment?');">Reverse</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No repayments yet.</p>
+    {% endif %}
+  </div>
+
+  {% if schedule %}
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Repayment schedule</h2></div>
+      <table class="table">
+        <thead><tr><th>#</th><th>Due</th><th class="table-num">Amount</th></tr></thead>
+        <tbody>
+          {% for s in schedule %}
+            <tr>
+              <td>{{ s.n }}</td>
+              <td>{{ s.due_on|date:"d M Y" }}</td>
+              <td class="table-num">UGX {{ s.amount|floatformat:0 }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+  <!-- Reject modal -->
+  <div class="modal-backdrop" id="reject-modal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Reject loan</div>
+        <button class="modal-close" data-modal-close="reject-modal">✕</button>
+      </div>
+      <form method="post" action="{% url 'loan_reject' loan.id %}">
+        {% csrf_token %}
+        <div class="form-field">
+          <label for="id_rejection_reason">Reason *</label>
+          {{ reject_form.rejection_reason }}
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-modal-close="reject-modal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Reject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

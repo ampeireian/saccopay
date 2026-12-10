@@ -1,0 +1,53 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1E6F3A">
+  <title>{% block title %}SaccoPay{% endblock %}</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="manifest" href="{% static 'manifest.json' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <style>
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--green-900) 0%, var(--green-700) 55%, var(--green-500) 100%);
+      display: grid; place-items: center;
+      padding: var(--sp-4);
+    }
+    .auth-shell {
+      width: 100%; max-width: 420px;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      padding: var(--sp-6);
+    }
+    .auth-brand { text-align: center; margin-bottom: var(--sp-5); }
+    .auth-brand .mark {
+      width: 56px; height: 56px; margin: 0 auto var(--sp-3);
+      border-radius: var(--radius-md); background: var(--green-500);
+      color: #fff; font-weight: 700; font-size: 1.5rem;
+      display: grid; place-items: center;
+    }
+  </style>
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  {% csrf_token %}
+  <div class="auth-shell">
+    <div class="auth-brand">
+      <div class="mark">S</div>
+      <h1 style="margin:0;">SaccoPay</h1>
+      <small class="muted">{% block subtitle %}Savings &amp; Credit Management{% endblock %}</small>
+    </div>
+    {% block content %}{% endblock %}
+  </div>
+
+  {% include "base/_toast.html" %}
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

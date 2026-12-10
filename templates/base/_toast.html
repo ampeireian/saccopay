@@ -1,0 +1,9 @@
+{% if messages %}
+  <div style="display:none;">
+    {% for message in messages %}
+      <span data-toast="{{ message|escape }}"
+            data-toast-type="{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}error{% elif message.tags == 'warning' %}warn{% else %}info{% endif %}"></span>
+    {% endfor %}
+  </div>
+{% endif %}
+<div class="toast-stack" aria-live="polite"></div>

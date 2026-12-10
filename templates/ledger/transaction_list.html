@@ -1,0 +1,80 @@
+{% extends "base/base.html" %}
+{% block title %}Savings · SaccoPay{% endblock %}
+{% block page_title %}Savings ledger{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <div class="card-header">
+      <form method="get" class="flex gap-2">
+        <select name="type" class="select" style="width: 180px;">
+          <option value="">All types</option>
+          {% for value, label in types %}
+            <option value="{{ value }}" {% if request.GET.type == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <input type="search" name="q" class="input" placeholder="Reference" value="{{ request.GET.q|default:'' }}" style="width: 200px;">
+        <button type="submit" class="btn btn-secondary">Filter</button>
+      </form>
+      {% if request.user.sub_role == "TREASURER" %}
+        <div class="flex gap-2">
+          <a href="{% url 'deposit_create' %}" class="btn btn-primary">➕ Deposit</a>
+          <a href="{% url 'withdrawal_create' %}" class="btn btn-secondary">➖ Withdrawal</a>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if page.object_list %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Member</th>
+              <th>Type</th>
+              <th>Method</th>
+              <th class="table-num">Amount</th>
+              <th>Reference</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in page %}
+              <tr>
+                <td>{{ t.occurred_on|date:"d M Y" }}</td>
+                <td>{{ t.member.full_name|truncatechars:22 }}</td>
+                <td>{{ t.get_type_display }}{% if t.is_reversal %} <span class="badge badge-yellow">REV</span>{% endif %}</td>
+                <td>{{ t.get_method_display }}</td>
+                <td class="table-num">UGX {{ t.amount|floatformat:0 }}</td>
+                <td class="mono">{{ t.reference|truncatechars:18 }}</td>
+                <td class="text-right">
+                  <a href="{% url 'transaction_detail' t.id %}" class="btn btn-sm btn-secondary">View</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if page.has_other_pages %}
+        <div class="flex gap-2 mt-4" style="justify-content: center;">
+          {% if page.has_previous %}
+            <a href="?page={{ page.previous_page_number }}" class="btn btn-sm btn-secondary">← Prev</a>
+          {% endif %}
+          <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+          {% if page.has_next %}
+            <a href="?page={{ page.next_page_number }}" class="btn btn-sm btn-secondary">Next →</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <div class="icon">💰</div>
+        <div class="title">No transactions yet</div>
+        <div class="desc">Record a deposit to get started.</div>
+        {% if request.user.sub_role == "TREASURER" %}
+          <a href="{% url 'deposit_create' %}" class="btn btn-primary">Record deposit</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

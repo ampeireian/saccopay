@@ -1,0 +1,28 @@
+{% extends "base/base.html" %}
+{% block title %}Reports · SaccoPay{% endblock %}
+{% block page_title %}Reports{% endblock %}
+
+{% block content %}
+  <div class="grid-cols-2">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Savings ledger</h2>
+      </div>
+      <p class="muted">Full savings ledger with dates, member, type, method and amount.</p>
+      <div class="flex gap-2 mt-4">
+        <a href="{% url 'reports_savings_csv' %}" class="btn btn-primary">⬇ CSV</a>
+        <a href="{% url 'reports_savings_pdf' %}" class="btn btn-secondary">⬇ PDF</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Loan portfolio</h2>
+      </div>
+      <p class="muted">All loans with principal, outstanding, status, dates.</p>
+      <div class="flex gap-2 mt-4">
+        <a href="{% url 'reports_loans_csv' %}" class="btn btn-primary">⬇ CSV</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

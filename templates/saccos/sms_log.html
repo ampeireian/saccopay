@@ -1,0 +1,43 @@
+{% extends "base/base.html" %}
+{% block title %}SMS Log · SaccoPay{% endblock %}
+{% block page_title %}SMS Log{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <form method="get" class="flex gap-3 mb-4">
+      <select name="status" class="select" style="max-width: 180px;">
+        <option value="">All statuses</option>
+        <option value="SENT" {% if request.GET.status == "SENT" %}selected{% endif %}>Sent</option>
+        <option value="FAILED" {% if request.GET.status == "FAILED" %}selected{% endif %}>Failed</option>
+        <option value="SKIPPED" {% if request.GET.status == "SKIPPED" %}selected{% endif %}>Skipped</option>
+      </select>
+      <button type="submit" class="btn btn-secondary">Filter</button>
+    </form>
+
+    {% if logs %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>When</th><th>SACCO</th><th>Phone</th><th>Template</th><th>Status</th><th>Cost</th></tr></thead>
+          <tbody>
+            {% for l in logs %}
+              <tr>
+                <td>{{ l.created_at|date:"d M Y H:i" }}</td>
+                <td>{% if l.sacco %}{{ l.sacco.sacco_code }}{% else %}—{% endif %}</td>
+                <td class="mono">{{ l.phone }}</td>
+                <td>{{ l.template_name|default:"—" }}</td>
+                <td>
+                  {% if l.status == "SENT" %}<span class="badge badge-green">{{ l.status }}</span>
+                  {% elif l.status == "FAILED" %}<span class="badge badge-red">{{ l.status }}</span>
+                  {% else %}<span class="badge">{{ l.status }}</span>{% endif %}
+                </td>
+                <td class="table-num">{% if l.cost %}{{ l.cost }}{% else %}—{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state"><div class="title">No SMS yet</div></div>
+    {% endif %}
+  </div>
+{% endblock %}

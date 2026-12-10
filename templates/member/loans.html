@@ -1,0 +1,84 @@
+{% extends "base/base_member.html" %}
+{% block title %}Loans · SaccoPay{% endblock %}
+
+{% block content %}
+  <div class="member-header">
+    <div class="sub">Your loans</div>
+    <h1 style="margin: 4px 0; font-size: 1.375rem;">{{ sacco.name }}</h1>
+  </div>
+
+  <div style="padding: 0 16px;">
+    {% if loans %}
+      {% for row in loans %}
+        {% with loan=row.loan %}
+          <div class="card" style="margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <strong>{{ loan.loan_number }}</strong>
+              {% if loan.status == "ACTIVE" %}<span class="badge badge-green">Active</span>
+              {% elif loan.status == "PAID" %}<span class="badge badge-blue">Paid</span>
+              {% elif loan.status == "REJECTED" %}<span class="badge badge-red">Rejected</span>
+              {% elif loan.status == "DEFAULTED" %}<span class="badge badge-red">Defaulted</span>
+              {% else %}<span class="badge">{{ loan.get_status_display }}</span>{% endif %}
+            </div>
+
+            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+              Principal UGX {{ loan.principal|floatformat:0 }} · {{ loan.interest_rate }}% interest
+            </div>
+
+            <div style="font-size: 1.5rem; font-weight: 700;">
+              UGX {{ loan.outstanding_balance|floatformat:0 }}
+            </div>
+            <div style="font-size: 12px; color: var(--text-muted);">
+              of UGX {{ loan.total_payable|floatformat:0 }} · {{ row.progress }}% repaid
+            </div>
+
+            {% if loan.status == "ACTIVE" %}
+              <div style="height: 8px; background: var(--gray-200); border-radius: 9999px; margin-top: 12px; overflow: hidden;">
+                <div style="height: 100%; background: var(--green-500); width: {{ row.progress }}%;"></div>
+              </div>
+              <div style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">
+                {% if loan.is_overdue %}
+                  <strong style="color: var(--red-500);">Overdue {{ loan.days_overdue }} days</strong>
+                {% else %}
+                  Due {{ loan.due_date|date:"d M Y" }}
+                {% endif %}
+              </div>
+            {% endif %}
+
+            {% if loan.status == "REJECTED" and loan.rejection_reason %}
+              <div class="alert alert-warn" style="margin-top: 12px; font-size: 13px;">
+                Reason: {{ loan.rejection_reason }}
+              </div>
+            {% endif %}
+
+            {% if row.schedule %}
+              <details style="margin-top: 12px;">
+                <summary style="cursor: pointer; font-size: 13px;">Repayment schedule</summary>
+                <table class="table" style="margin-top: 8px; font-size: 12px;">
+                  <thead><tr><th>#</th><th>Due</th><th class="table-num">Amount</th></tr></thead>
+                  <tbody>
+                    {% for s in row.schedule %}
+                      <tr>
+                        <td>{{ s.n }}</td>
+                        <td>{{ s.due_on|date:"d M Y" }}</td>
+                        <td class="table-num">UGX {{ s.amount|floatformat:0 }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </details>
+            {% endif %}
+          </div>
+        {% endwith %}
+      {% endfor %}
+    {% else %}
+      <div class="card">
+        <div class="empty-state" style="padding: 32px;">
+          <div class="icon">📝</div>
+          <div class="title">No loans yet</div>
+          <div class="desc">Contact your SACCO to apply for a loan.</div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

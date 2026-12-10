@@ -1,0 +1,75 @@
+{% extends "base/base_member.html" %}
+{% block title %}Savings · SaccoPay{% endblock %}
+
+{% block content %}
+  <div class="member-header">
+    <div class="sub">Total savings</div>
+    <h1 style="margin: 4px 0; font-size: 1.75rem;">UGX {{ balance|floatformat:0 }}</h1>
+    <div class="sub">{{ sacco.name }}</div>
+  </div>
+
+  <div style="padding: 0 16px;">
+    <div class="card" style="margin-bottom: 16px;">
+      <div class="card-header" style="margin-bottom: 8px;">
+        <strong>Download statement</strong>
+      </div>
+      <div class="flex gap-2">
+        <a href="{% url 'member_statement_csv' %}" class="btn btn-secondary" style="flex: 1;">
+          ⬇ CSV
+        </a>
+        <a href="{% url 'member_statement_pdf' %}" class="btn btn-secondary" style="flex: 1;">
+          ⬇ PDF
+        </a>
+      </div>
+      <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">
+        Contains only your own transactions. Shareable with a lender if needed.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" style="margin-bottom: 12px;">
+        <strong>All transactions</strong>
+      </div>
+      {% if page.object_list %}
+        {% for t in page %}
+          <div style="display: flex; justify-content: space-between; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--border);">
+            <div>
+              <div style="font-size: 13px; font-weight: 500;">
+                {{ t.get_type_display }}
+                {% if t.is_reversal %}<span class="badge badge-yellow" style="margin-left: 4px;">REV</span>{% endif %}
+              </div>
+              <small class="muted">{{ t.occurred_on|date:"d M Y" }} · {{ t.get_method_display }}</small>
+              {% if t.reference %}
+                <div class="mono" style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">{{ t.reference|truncatechars:20 }}</div>
+              {% endif %}
+            </div>
+            <div style="text-align: right;">
+              <div style="font-variant-numeric: tabular-nums;
+                          {% if t.type == 'WITHDRAWAL' %}color: var(--red-500);{% else %}color: var(--green-700);{% endif %}">
+                {% if t.type == 'WITHDRAWAL' %}−{% else %}+{% endif %}UGX {{ t.amount|floatformat:0 }}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+
+        {% if page.has_other_pages %}
+          <div class="flex gap-2 mt-4" style="justify-content: center;">
+            {% if page.has_previous %}
+              <a href="?page={{ page.previous_page_number }}" class="btn btn-sm btn-secondary">← Prev</a>
+            {% endif %}
+            <span class="btn btn-sm" style="background: none; border: none;">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+            {% if page.has_next %}
+              <a href="?page={{ page.next_page_number }}" class="btn btn-sm btn-secondary">Next →</a>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="empty-state" style="padding: 32px;">
+          <div class="icon">💰</div>
+          <div class="title">No transactions yet</div>
+          <div class="desc">Ask your SACCO treasurer to record your first deposit.</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

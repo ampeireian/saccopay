@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1E6F3A">
+  <title>Offline · SaccoPay</title>
+  <style>
+    :root {
+      --green-900: #0F3D1F;
+      --green-700: #1E6F3A;
+      --green-500: #2E8B57;
+      --green-100: #E8F5EC;
+      --yellow-500: #F59E0B;
+      --white: #FFFFFF;
+      --gray-200: #E5E7EB;
+      --gray-500: #6B7280;
+      --gray-900: #111827;
+      --red-500: #DC2626;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, var(--green-900), var(--green-700));
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card {
+      background: var(--white);
+      color: var(--gray-900);
+      border-radius: 20px;
+      padding: 40px 28px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+    .ico {
+      width: 72px; height: 72px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: var(--yellow-500);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      font-size: 36px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.5rem; color: var(--gray-900); }
+    p { margin: 0 0 16px; color: var(--gray-500); font-size: 0.9375rem; line-height: 1.5; }
+    .retry {
+      display: inline-block;
+      padding: 12px 28px;
+      background: var(--green-700);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .retry:hover { background: var(--green-900); }
+    .status {
+      margin-top: 20px;
+      padding: 10px;
+      background: var(--green-100);
+      color: var(--green-700);
+      border-radius: 8px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+    .status.offline {
+      background: #FEF3C7;
+      color: #B45309;
+    }
+    .hint { margin-top: 16px; font-size: 0.75rem; color: var(--gray-500); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="ico">📡</div>
+    <h1>You're offline</h1>
+    <p>
+      SaccoPay couldn't reach the server. Your cached data is still available
+      — reconnect to sync new transactions.
+    </p>
+    <button class="retry" onclick="retryConnection()">Retry connection</button>
+    <div class="status offline" id="status">Waiting for network…</div>
+    <div class="hint">
+      Tip: open SaccoPay from your home screen for the best experience.
+    </div>
+  </div>
+
+  <script>
+    function retryConnection() {
+      if (navigator.onLine) {
+        window.location.reload();
+      } else {
+        document.getElementById("status").textContent =
+          "Still offline — please check your data or Wi-Fi.";
+      }
+    }
+
+    function updateStatus() {
+      const el = document.getElementById("status");
+      if (!el) return;
+      if (navigator.onLine) {
+        el.textContent = "✅ Reconnected. Tap Retry to reload.";
+        el.className = "status";
+      } else {
+        el.textContent = "Waiting for network…";
+        el.className = "status offline";
+      }
+    }
+
+    window.addEventListener("online", updateStatus);
+    window.addEventListener("offline", updateStatus);
+    updateStatus();
+  </script>
+</body>
+</html>

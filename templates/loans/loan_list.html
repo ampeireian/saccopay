@@ -1,0 +1,77 @@
+{% extends "base/base.html" %}
+{% block title %}Loans · SaccoPay{% endblock %}
+{% block page_title %}Loans{% endblock %}
+
+{% block content %}
+  {% if request.user.sub_role == "CHAIRPERSON" and pending_count %}
+    <div class="alert alert-warn mb-4">
+      ⚠ {{ pending_count }} loan{{ pending_count|pluralize }} awaiting your approval.
+    </div>
+  {% endif %}
+
+  <div class="card">
+    <div class="card-header">
+      <form method="get" class="flex gap-2">
+        <select name="status" class="select" style="width: 200px;">
+          <option value="">All statuses</option>
+          {% for value, label in statuses %}
+            <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-secondary">Filter</button>
+      </form>
+      {% if request.user.sub_role == "TREASURER" %}
+        <a href="{% url 'loan_create' %}" class="btn btn-primary">➕ New loan</a>
+      {% endif %}
+    </div>
+
+    {% if page.object_list %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Member</th>
+              <th class="table-num">Principal</th>
+              <th class="table-num">Outstanding</th>
+              <th>Status</th>
+              <th>Due</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for l in page %}
+              <tr>
+                <td class="mono">{{ l.loan_number }}</td>
+                <td>{{ l.member.full_name|truncatechars:22 }}</td>
+                <td class="table-num">UGX {{ l.principal|floatformat:0 }}</td>
+                <td class="table-num">UGX {{ l.outstanding_balance|floatformat:0 }}</td>
+                <td>
+                  {% if l.status == "PENDING_APPROVAL" %}<span class="badge badge-yellow">Pending</span>
+                  {% elif l.status == "ACTIVE" %}<span class="badge badge-green">Active</span>
+                  {% elif l.status == "PAID" %}<span class="badge badge-blue">Paid</span>
+                  {% elif l.status == "REJECTED" %}<span class="badge badge-red">Rejected</span>
+                  {% elif l.status == "DEFAULTED" %}<span class="badge badge-red">Defaulted</span>
+                  {% else %}<span class="badge">{{ l.get_status_display }}</span>{% endif %}
+                </td>
+                <td>{{ l.due_date|date:"d M"|default:"—" }}</td>
+                <td class="text-right">
+                  <a href="{% url 'loan_detail' l.id %}" class="btn btn-sm btn-secondary">View</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="icon">📝</div>
+        <div class="title">No loans yet</div>
+        <div class="desc">Loans appear here once created by the treasurer.</div>
+        {% if request.user.sub_role == "TREASURER" %}
+          <a href="{% url 'loan_create' %}" class="btn btn-primary">Create first loan</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

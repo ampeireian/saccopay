@@ -1,0 +1,48 @@
+{% extends "base/base.html" %}
+{% block title %}New loan · SaccoPay{% endblock %}
+{% block page_title %}New loan{% endblock %}
+
+{% block content %}
+  <div class="alert alert-info mb-4">
+    ℹ New loans enter <strong>pending approval</strong>. The Chairperson must approve before the loan becomes active.
+  </div>
+
+  <div class="card" style="max-width: 600px;">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger mb-4">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+
+      <div class="form-field">
+        <label for="id_member">Member *</label>
+        {{ form.member }}
+        {% if form.member.errors %}<div class="error">{{ form.member.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="grid-cols-2">
+        <div class="form-field">
+          <label for="id_principal">Principal (UGX) *</label>
+          {{ form.principal }}
+          {% if form.principal.errors %}<div class="error">{{ form.principal.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-field">
+          <label for="id_interest_rate">Interest rate (%)</label>
+          {{ form.interest_rate }}
+          <div class="hint">10 = 10%</div>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="id_due_date">Due date *</label>
+        {{ form.due_date }}
+        {% if form.due_date.errors %}<div class="error">{{ form.due_date.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div style="display: flex; gap: 8px; justify-content: flex-end;">
+        <a href="{% url 'loan_list' %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Create loan</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

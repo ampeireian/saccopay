@@ -1,0 +1,24 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offline · SaccoPay</title>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <style>
+    body { min-height: 100vh; background: linear-gradient(135deg, var(--green-900), var(--green-700)); display: grid; place-items: center; padding: 16px; }
+    .card { max-width: 420px; text-align: center; padding: 40px 24px; }
+    .card .ico { font-size: 56px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="ico">📡</div>
+    <h1>You're offline</h1>
+    <p class="muted">SaccoPay will restore as soon as you reconnect. Your cached data is still viewable.</p>
+    <a href="{% url 'member_home' %}" class="btn btn-primary mt-4">Retry</a>
+  </div>
+</body>
+</html>

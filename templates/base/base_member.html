@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1E6F3A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SaccoPay">
+  <title>{% block title %}SaccoPay{% endblock %}</title>
+  <link rel="manifest" href="{% static 'manifest.json' %}">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'img/icon-192.png' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <style>
+    body { background: var(--bg); padding-bottom: 76px; }
+    .member-header {
+      background: linear-gradient(135deg, var(--green-900), var(--green-700));
+      color: #fff;
+      padding: var(--sp-5);
+      border-bottom-left-radius: var(--radius-xl);
+      border-bottom-right-radius: var(--radius-xl);
+      margin-bottom: var(--sp-4);
+    }
+    .member-header .sub { font-size: 12px; opacity: .8; }
+    .offline-banner {
+      display: none; background: var(--yellow-100); color: var(--yellow-700);
+      padding: var(--sp-2) var(--sp-4); font-size: .8125rem; text-align: center;
+    }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: 64px;
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 40;
+    }
+    .bottom-nav a {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 11px; color: var(--text-muted);
+      text-decoration: none;
+    }
+    .bottom-nav a .ico { font-size: 20px; }
+    .bottom-nav a.active { color: var(--green-700); font-weight: 700; }
+  </style>
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  {% csrf_token %}
+  <div id="offline-banner" class="offline-banner">📡 Offline — showing cached data</div>
+
+  {% if request.sacco and request.sacco.is_in_grace_period %}
+    <div style="background:var(--yellow-100);color:var(--yellow-700);padding:8px 16px;font-size:12px;text-align:center;">
+      ⚠ Your SACCO's license expired. Functionality disabled in {{ request.sacco.days_until_lockout }} day{{ request.sacco.days_until_lockout|pluralize }}.
+    </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+
+  <nav class="bottom-nav">
+    <a href="{% url 'member_home' %}" class="{% if request.resolver_match.url_name == 'member_home' %}active{% endif %}">
+      <span class="ico">🏠</span>Home
+    </a>
+    <a href="{% url 'member_savings' %}" class="{% if request.resolver_match.url_name == 'member_savings' %}active{% endif %}">
+      <span class="ico">💰</span>Savings
+    </a>
+    <a href="{% url 'member_loans' %}" class="{% if request.resolver_match.url_name == 'member_loans' %}active{% endif %}">
+      <span class="ico">📝</span>Loans
+    </a>
+    <a href="{% url 'member_announcements' %}" class="{% if 'announcement' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="ico">📢</span>News
+    </a>
+    <a href="{% url 'member_profile' %}" class="{% if request.resolver_match.url_name == 'member_profile' %}active{% endif %}">
+      <span class="ico">👤</span>Me
+    </a>
+  </nav>
+
+  {% include "base/_toast.html" %}
+  <script src="{% static 'js/app.js' %}"></script>
+  <script src="{% static 'js/pwa.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

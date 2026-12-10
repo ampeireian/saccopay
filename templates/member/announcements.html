@@ -1,0 +1,60 @@
+{% extends "base/base_member.html" %}
+{% block title %}Announcements · SaccoPay{% endblock %}
+
+{% block content %}
+  <div class="member-header">
+    <div class="sub">{{ sacco.name }}</div>
+    <h1 style="margin: 4px 0; font-size: 1.375rem;">Community announcements</h1>
+  </div>
+
+  <div style="padding: 0 16px;">
+    <div style="margin-bottom: 16px;">
+      <a href="{% url 'member_announcement_create' %}" class="btn btn-primary btn-block">
+        ✍ Post announcement
+      </a>
+    </div>
+
+    {% if announcements %}
+      {% for a in announcements %}
+        <div class="card" style="margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: start;">
+            <div>
+              <span class="badge
+                {% if a.tag == 'URGENT' %}badge-red
+                {% elif a.tag == 'MEETING' %}badge-blue
+                {% elif a.tag == 'EVENT' %}badge-yellow
+                {% elif a.tag == 'QUESTION' %}badge-green
+                {% else %}badge{% endif %}"
+                style="margin-bottom: 6px;">
+                {{ a.get_tag_display }}
+              </span>
+              <div style="font-weight: 600; margin-top: 4px;">
+                {% if a.is_pinned %}📌 {% endif %}{{ a.title }}
+              </div>
+              <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                {{ a.author.full_name }}{% if a.author.member_number %} ({{ a.author.member_number }}){% endif %}
+                · {{ a.created_at|date:"d M Y" }}
+              </div>
+            </div>
+            {% if a.author_id == request.user.id %}
+              <form method="post" action="{% url 'member_announcement_delete' a.id %}" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-ghost"
+                        onclick="return confirm('Delete this announcement?');">Delete</button>
+              </form>
+            {% endif %}
+          </div>
+          <p style="margin-top: 10px; font-size: 14px; white-space: pre-line;">{{ a.body }}</p>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="card">
+        <div class="empty-state" style="padding: 24px;">
+          <div class="icon">📢</div>
+          <div class="title">No announcements yet</div>
+          <div class="desc">Be the first to post a message to the community.</div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

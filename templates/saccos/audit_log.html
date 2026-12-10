@@ -1,0 +1,38 @@
+{% extends "base/base.html" %}
+{% block title %}Audit Log · SaccoPay{% endblock %}
+{% block page_title %}Audit Log{% endblock %}
+
+{% block content %}
+  <div class="card">
+    {% if logs %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>When</th>
+              <th>SACCO</th>
+              <th>Actor</th>
+              <th>Action</th>
+              <th>Target</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in logs %}
+              <tr>
+                <td>{{ a.created_at|date:"d M Y H:i" }}</td>
+                <td>{{ a.sacco.sacco_code }}</td>
+                <td>{{ a.actor.full_name|default:"—" }}</td>
+                <td>{{ a.get_action_display }}</td>
+                <td>{{ a.target_repr|truncatechars:50 }}</td>
+                <td class="table-num">{% if a.amount %}UGX {{ a.amount|floatformat:2 }}{% else %}—{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state"><div class="title">No audit entries yet</div></div>
+    {% endif %}
+  </div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>License expired · SaccoPay</title>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <style>
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--green-900) 0%, var(--green-700) 100%);
+      display: grid; place-items: center; padding: 16px;
+    }
+    .lock-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      max-width: 460px; width: 100%;
+      padding: 40px 28px;
+      text-align: center;
+    }
+    .lock-icon {
+      width: 64px; height: 64px; margin: 0 auto 16px;
+      border-radius: 50%;
+      background: var(--red-100);
+      color: var(--red-500);
+      display: grid; place-items: center;
+      font-size: 32px;
+    }
+  </style>
+</head>
+<body>
+  <div class="lock-card">
+    <div class="lock-icon">🔒</div>
+    <h1 style="margin: 0 0 8px;">License Expired</h1>
+    {% if sacco %}
+      <p class="muted" style="margin-bottom: 24px;">
+        <strong>{{ sacco.name }}</strong>'s license expired on
+        <strong>{{ sacco.subscription_expiry|date:"d M Y" }}</strong>.
+        Access has been suspended.
+      </p>
+    {% else %}
+      <p class="muted" style="margin-bottom: 24px;">Your SACCO's license has expired.</p>
+    {% endif %}
+
+    <div class="alert alert-warn" style="text-align: left; margin-bottom: 20px;">
+      <div>
+        <strong>Contact the platform owner:</strong><br>
+        📞 <a href="tel:{{ platform_phone }}">{{ platform_phone }}</a>
+      </div>
+    </div>
+
+    <form method="post" action="{% url 'logout' %}" style="margin: 0;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary btn-block">Sign out</button>
+    </form>
+  </div>
+</body>
+</html>

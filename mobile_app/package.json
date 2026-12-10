@@ -1,0 +1,30 @@
+{
+  "name": "saccopay-mobile",
+  "version": "1.0.0",
+  "description": "SaccoPay — SACCO & VSLA mobile app (Android + iOS via Capacitor)",
+  "private": true,
+  "scripts": {
+    "cap:sync": "cap sync",
+    "cap:copy": "cap copy",
+    "cap:open:android": "cap open android",
+    "cap:open:ios": "cap open ios",
+    "cap:build:android": "cd android && ./gradlew assembleDebug",
+    "assets:generate": "capacitor-assets generate --iconBackgroundColor '#0F3D1F' --splashBackgroundColor '#0F3D1F'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/haptics": "^6.0.0",
+    "@capacitor/network": "^6.0.0",
+    "@capacitor/preferences": "^6.0.0",
+    "@capacitor/toast": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,94 @@
+{% extends "base/base.html" %}
+{% block title %}New SACCO · SaccoPay{% endblock %}
+{% block page_title %}Create SACCO{% endblock %}
+
+{% block content %}
+  <div class="card" style="max-width: 720px;">
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger mb-4">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+
+      <h3 style="margin-bottom: 12px;">SACCO details</h3>
+
+      <div class="grid-cols-2">
+        <div class="form-field">
+          <label for="id_name">SACCO name *</label>
+          <input type="text" name="name" id="id_name" class="input" required
+                 value="{{ form.name.value|default:'' }}" autofocus>
+          {% if form.name.errors %}<div class="error">{{ form.name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-field">
+          <label for="id_district">District *</label>
+          <input type="text" name="district" id="id_district" class="input" required
+                 value="{{ form.district.value|default:'' }}">
+          {% if form.district.errors %}<div class="error">{{ form.district.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="grid-cols-2">
+        <div class="form-field">
+          <label for="id_support_phone">Support phone *</label>
+          <input type="tel" name="support_phone" id="id_support_phone" class="input" required
+                 value="{{ form.support_phone.value|default:'' }}" placeholder="+256 7XX XXX XXX">
+          {% if form.support_phone.errors %}<div class="error">{{ form.support_phone.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-field">
+          <label for="id_subscription_expiry">Subscription expiry *</label>
+          <input type="date" name="subscription_expiry" id="id_subscription_expiry" class="input" required
+                 value="{{ form.subscription_expiry.value|default:'' }}">
+          <div class="hint">30-day grace runs after this date.</div>
+          {% if form.subscription_expiry.errors %}<div class="error">{{ form.subscription_expiry.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid var(--border); margin: 24px 0;">
+      <h3 style="margin-bottom: 12px;">Chairperson (required)</h3>
+
+      <div class="grid-cols-2">
+        <div class="form-field">
+          <label for="id_chairperson_name">Full name *</label>
+          <input type="text" name="chairperson_name" id="id_chairperson_name" class="input" required
+                 value="{{ form.chairperson_name.value|default:'' }}">
+          {% if form.chairperson_name.errors %}<div class="error">{{ form.chairperson_name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-field">
+          <label for="id_chairperson_phone">Phone number *</label>
+          <input type="tel" name="chairperson_phone" id="id_chairperson_phone" class="input" required
+                 value="{{ form.chairperson_phone.value|default:'' }}" placeholder="+256 7XX XXX XXX">
+          {% if form.chairperson_phone.errors %}<div class="error">{{ form.chairperson_phone.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid var(--border); margin: 24px 0;">
+      <h3 style="margin-bottom: 12px;">Treasurer (optional)</h3>
+
+      <div class="grid-cols-2">
+        <div class="form-field">
+          <label for="id_treasurer_name">Full name</label>
+          <input type="text" name="treasurer_name" id="id_treasurer_name" class="input"
+                 value="{{ form.treasurer_name.value|default:'' }}">
+        </div>
+        <div class="form-field">
+          <label for="id_treasurer_phone">Phone number</label>
+          <input type="tel" name="treasurer_phone" id="id_treasurer_phone" class="input"
+                 value="{{ form.treasurer_phone.value|default:'' }}" placeholder="+256 7XX XXX XXX">
+          {% if form.treasurer_phone.errors %}<div class="error">{{ form.treasurer_phone.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="id_tagline">Tagline (optional)</label>
+        <input type="text" name="tagline" id="id_tagline" class="input" maxlength="160"
+               value="{{ form.tagline.value|default:'' }}">
+      </div>
+
+      <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 24px;">
+        <a href="{% url 'superadmin_dashboard' %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Create SACCO</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

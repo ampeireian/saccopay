@@ -1,0 +1,96 @@
+{% extends "base/base.html" %}
+{% block title %}{{ member.full_name }} · {{ sacco.name }}{% endblock %}
+{% block page_title %}{{ sacco.name }} — {{ member.full_name }}{% endblock %}
+
+{% block content %}
+  <div class="alert alert-warn mb-4">
+    ⚠ Acting on behalf of <strong>{{ sacco.name }}</strong> as platform owner.
+  </div>
+
+  {% if new_pin %}
+    <div class="alert alert-success mb-4" style="flex-direction: column; gap: 8px;">
+      <strong>✅ New temporary PIN — shown only once</strong>
+      <div>For <strong>{{ new_pin.name }}</strong> ({{ new_pin.phone }}):
+        <span class="mono">{{ new_pin.pin }}</span></div>
+      <div><small>The same PIN was sent by SMS. The member must change it on first login.</small></div>
+    </div>
+  {% endif %}
+
+  <div class="kpi-grid" style="margin-bottom: 24px;">
+    <div class="kpi accent-blue">
+      <div class="label">Savings balance</div>
+      <div class="value">UGX {{ balance|floatformat:0 }}</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Member #</div>
+      <div class="value mono">{{ member.member_number|default:"—" }}</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Phone</div>
+      <div class="value mono">{{ member.phone_number }}</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Joined</div>
+      <div class="value">{{ member.date_joined|date:"d M Y" }}</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 24px;">
+    <div class="flex gap-3" style="flex-wrap: wrap;">
+      <form method="post" action="{% url 'superadmin_member_reset_pin' sacco.id member.id %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-warn"
+                onclick="return confirm('Reset PIN for {{ member.full_name }}?');">
+          🔑 Reset PIN
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 24px;">
+    <div class="card-header"><h2 class="card-title">Loans</h2></div>
+    {% if loans %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>#</th><th>Principal</th><th>Outstanding</th><th>Status</th><th>Due</th></tr></thead>
+          <tbody>
+            {% for l in loans %}
+              <tr>
+                <td class="mono">{{ l.loan_number }}</td>
+                <td class="table-num">UGX {{ l.principal|floatformat:0 }}</td>
+                <td class="table-num">UGX {{ l.outstanding_balance|floatformat:0 }}</td>
+                <td><span class="badge">{{ l.get_status_display }}</span></td>
+                <td>{{ l.due_date|date:"d M Y"|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">No loans yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Recent transactions</h2></div>
+    {% if txns %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Date</th><th>Type</th><th>Method</th><th class="table-num">Amount</th></tr></thead>
+          <tbody>
+            {% for t in txns %}
+              <tr>
+                <td>{{ t.occurred_on|date:"d M Y" }}</td>
+                <td>{{ t.get_type_display }}</td>
+                <td>{{ t.get_method_display }}</td>
+                <td class="table-num">UGX {{ t.amount|floatformat:0 }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">No transactions yet.</p>
+    {% endif %}
+  </div>
+{% endblock %}

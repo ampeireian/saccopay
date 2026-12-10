@@ -1,0 +1,54 @@
+{
+  "name": "SaccoPay — SACCO & VSLA Management",
+  "short_name": "SaccoPay",
+  "description": "Savings, loans and community banking for Ugandan SACCOs and VSLAs.",
+  "start_url": "/me/",
+  "scope": "/me/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F9FAFB",
+  "theme_color": "#1E6F3A",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    {
+      "src": "/static/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/img/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "My savings",
+      "short_name": "Savings",
+      "url": "/me/savings/",
+      "icons": [{ "src": "/static/img/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "My loans",
+      "short_name": "Loans",
+      "url": "/me/loans/",
+      "icons": [{ "src": "/static/img/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Post announcement",
+      "short_name": "Post",
+      "url": "/me/announcements/new/",
+      "icons": [{ "src": "/static/img/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

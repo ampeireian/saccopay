@@ -1,0 +1,150 @@
+services:
+  # ---------------------------------------------------------------------------
+  # Web service — Django app served by Gunicorn
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: saccopay
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60"
+    healthCheckPath: /api/v1/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com,saccopay.ug"
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com,https://saccopay.ug,https://app.saccopay.ug"
+      - key: DATABASE_URL
+        sync: false           # set manually from Neon dashboard
+      - key: DB_SSL_REQUIRE
+        value: "1"
+      - key: SACCOPAY_PLATFORM_PHONE
+        value: "+256778212576"
+      - key: SACCOPAY_PUBLIC_URL
+        value: "https://saccopay.onrender.com"
+      - key: YOOLA_API_KEY
+        sync: false           # set manually
+      - key: YOOLA_API_BASE
+        value: "https://yoolasms.com/api/v1"
+      - key: SMS_ENABLED
+        value: "1"
+      - key: SMS_DAILY_LIMIT_PER_PHONE
+        value: "3"
+      - key: LICENSE_GRACE_DAYS
+        value: "30"
+      - key: PIN_MAX_FAILED_ATTEMPTS
+        value: "5"
+      - key: PIN_LOCKOUT_MINUTES
+        value: "15"
+      - key: CORS_ALLOWED_ORIGINS
+        value: "capacitor://localhost,http://localhost"
+
+  # ---------------------------------------------------------------------------
+  # Cron job — loan reminders (daily at 08:00 EAT = 05:00 UTC)
+  # ---------------------------------------------------------------------------
+  - type: cron
+    name: saccopay-loan-reminders
+    runtime: python
+    plan: free
+    schedule: "0 5 * * *"
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "python manage.py send_loan_reminders"
+    envVars:
+      - fromService:
+          type: web
+          name: saccopay
+          envVarKey: DJANGO_SETTINGS_MODULE
+      - fromService:
+          type: web
+          name: saccopay
+          envVarKey: DJANGO_SECRET_KEY
+      - fromService:
+          type: web
+          name: saccopay
+          envVarKey: DATABASE_URL
+      - fromService:
+          type: web
+          name: saccopay
+          envVarKey: YOOLA_API_KEY
+      - fromService:
+          type: web
+          name: saccopay
+          envVarKey: YOOLA_API_BASE
+      - key: SMS_ENABLED
+        value: "1"
+
+  # ---------------------------------------------------------------------------
+  # Cron job — monthly summaries (1st of month at 08:00 EAT = 05:00 UTC)
+  # ---------------------------------------------------------------------------
+  - type: cron
+    name: saccopay-monthly-summaries
+    runtime: python
+    plan: free
+    schedule: "0 5 1 * *"
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "python manage.py send_monthly_summaries"
+    envVars:
+      - fromService:
+          type: web
+          name: saccopay
+          envVarKey: DJANGO_SETTINGS_MODULE
+      - fromService:
+          type: web
+          name: saccopay
+          envVarKey: DJANGO_SECRET_KEY
+      - fromService:
+          type: web
+          name: saccopay
+          envVarKey: DATABASE_URL
+      - fromService:
+          type: web
+          name: saccopay
+          envVarKey: YOOLA_API_KEY
+      - fromService:
+          type: web
+          name: saccopay
+          envVarKey: YOOLA_API_BASE
+      - key: SMS_ENABLED
+        value: "1"
+
+  # ---------------------------------------------------------------------------
+  # Cron job — license warnings (daily at 08:00 EAT)
+  # ---------------------------------------------------------------------------
+  - type: cron
+    name: saccopay-license-warnings
+    runtime: python
+    plan: free
+    schedule: "0 5 * * *"
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "python manage.py send_license_warnings"
+    envVars:
+      - fromService:
+          type: web
+          name: saccopay
+          envVarKey: DJANGO_SETTINGS_MODULE
+      - fromService:
+          type: web
+          name: saccopay
+          envVarKey: DJANGO_SECRET_KEY
+      - fromService:
+          type: web
+          name: saccopay
+          envVarKey: DATABASE_URL
+      - fromService:
+          type: web
+          name: saccopay
+          envVarKey: YOOLA_API_KEY
+      - fromService:
+          type: web
+          name: saccopay
+          envVarKey: YOOLA_API_BASE
+      - key: SMS_ENABLED
+        value: "1"

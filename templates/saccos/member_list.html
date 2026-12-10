@@ -1,0 +1,67 @@
+{% extends "base/base.html" %}
+{% block title %}Members · SaccoPay{% endblock %}
+{% block page_title %}Members{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <div class="card-header">
+      <form method="get" class="flex gap-2">
+        <input type="search" name="q" class="input" placeholder="Search name, phone or member #" value="{{ query }}" style="width: 280px;">
+        <button type="submit" class="btn btn-secondary">Search</button>
+      </form>
+      {% if request.user.sub_role == "TREASURER" %}
+        <a href="{% url 'member_create' %}" class="btn btn-primary">➕ Add member</a>
+      {% endif %}
+    </div>
+
+    {% if members %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Member #</th>
+              <th>Name</th>
+              <th>Phone</th>
+              <th class="table-num">Balance</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in members %}
+              <tr>
+                <td class="mono">{{ m.obj.member_number|default:"—" }}</td>
+                <td><strong>{{ m.obj.full_name }}</strong></td>
+                <td class="mono">{{ m.obj.phone_number }}</td>
+                <td class="table-num">UGX {{ m.balance|floatformat:0 }}</td>
+                <td class="text-right">
+                  <a href="{% url 'member_detail' m.obj.id %}" class="btn btn-sm btn-secondary">View</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if page.has_other_pages %}
+        <div class="flex gap-2 mt-4" style="justify-content: center;">
+          {% if page.has_previous %}
+            <a href="?page={{ page.previous_page_number }}{% if query %}&q={{ query }}{% endif %}" class="btn btn-sm btn-secondary">← Prev</a>
+          {% endif %}
+          <span class="btn btn-sm" style="background: none; border: none;">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+          {% if page.has_next %}
+            <a href="?page={{ page.next_page_number }}{% if query %}&q={{ query }}{% endif %}" class="btn btn-sm btn-secondary">Next →</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <div class="icon">👥</div>
+        <div class="title">No members yet</div>
+        <div class="desc">Add your first member to get started.</div>
+        {% if request.user.sub_role == "TREASURER" %}
+          <a href="{% url 'member_create' %}" class="btn btn-primary">Add first member</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

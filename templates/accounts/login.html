@@ -1,0 +1,48 @@
+{% extends "base/base_auth.html" %}
+{% load static %}
+{% block title %}Sign in · SaccoPay{% endblock %}
+{% block subtitle %}Sign in to your SACCO{% endblock %}
+
+{% block content %}
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger mb-4" role="alert">
+      {{ form.non_field_errors.0 }}
+    </div>
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <div class="form-field">
+      <label for="id_sacco_code">SACCO code</label>
+      <input type="text" name="sacco_code" id="id_sacco_code" class="input"
+             value="{{ form.sacco_code.value|default:'' }}"
+             autocomplete="off" autocapitalize="characters"
+             placeholder="e.g. KLA-402" autofocus>
+      {% if form.sacco_code.errors %}<div class="error">{{ form.sacco_code.errors.0 }}</div>{% endif %}
+    </div>
+
+    <div class="form-field">
+      <label for="id_phone_number">Phone number</label>
+      <input type="tel" name="phone_number" id="id_phone_number" class="input"
+             value="{{ form.phone_number.value|default:'' }}"
+             autocomplete="tel" inputmode="tel"
+             placeholder="+256 7XX XXX XXX" required>
+      {% if form.phone_number.errors %}<div class="error">{{ form.phone_number.errors.0 }}</div>{% endif %}
+    </div>
+
+    <div class="form-field">
+      <label for="id_pin">PIN</label>
+      <input type="password" name="pin" id="id_pin" class="input"
+             autocomplete="current-password" inputmode="numeric"
+             required>
+      {% if form.pin.errors %}<div class="error">{{ form.pin.errors.0 }}</div>{% endif %}
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block btn-lg">Sign in</button>
+  </form>
+
+  <p class="text-center mt-4">
+    <small class="muted">Forgot your PIN? Contact your SACCO support.</small>
+  </p>
+{% endblock %}

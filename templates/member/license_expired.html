@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service paused · SaccoPay</title>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <style>
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--green-900) 0%, var(--green-700) 100%);
+      display: grid; place-items: center; padding: 16px;
+    }
+    .lock-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      max-width: 420px; width: 100%;
+      padding: 32px 24px;
+      text-align: center;
+    }
+    .lock-icon {
+      width: 56px; height: 56px; margin: 0 auto 16px;
+      border-radius: 50%; background: var(--red-100); color: var(--red-500);
+      display: grid; place-items: center; font-size: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="lock-card">
+    <div class="lock-icon">🔒</div>
+    <h1 style="margin: 0 0 8px; font-size: 1.25rem;">Service paused</h1>
+    {% if sacco %}
+      <p class="muted" style="margin-bottom: 20px;">
+        <strong>{{ sacco.name }}</strong> is temporarily unavailable.
+      </p>
+    {% endif %}
+    <p class="muted" style="margin-bottom: 20px; font-size: .875rem;">
+      Please contact your SACCO:
+    </p>
+    {% if support_phone %}
+      <a href="tel:{{ support_phone }}" class="btn btn-primary btn-block" style="margin-bottom: 12px;">
+        📞 {{ support_phone }}
+      </a>
+    {% endif %}
+
+    <form method="post" action="{% url 'logout' %}" style="margin: 0;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary btn-block">Sign out</button>
+    </form>
+  </div>
+</body>
+</html>

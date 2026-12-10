@@ -1,0 +1,87 @@
+{% extends "base/base_member.html" %}
+{% block title %}Analytics · SaccoPay{% endblock %}
+
+{% block content %}
+  <div class="member-header">
+    <div class="sub">{{ sacco.name }}</div>
+    <h1 style="margin: 4px 0; font-size: 1.375rem;">Community analytics</h1>
+  </div>
+
+  <div style="padding: 0 16px;">
+    <div class="kpi-grid" style="margin-bottom: 16px;">
+      <div class="kpi accent-blue">
+        <div class="label">Members</div>
+        <div class="value">{{ members_count }}</div>
+      </div>
+      <div class="kpi accent-yellow">
+        <div class="label">Active loans</div>
+        <div class="value">{{ portfolio.active }}</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 16px;">
+      <div class="card-header"><strong>Savings trend</strong></div>
+      <div style="height: 220px;"><canvas id="savingsChart"></canvas></div>
+    </div>
+
+    <div class="card" style="margin-bottom: 16px;">
+      <div class="card-header"><strong>Member growth</strong></div>
+      <div style="height: 220px;"><canvas id="growthChart"></canvas></div>
+    </div>
+
+    <div class="card" style="margin-bottom: 16px;">
+      <div class="card-header"><strong>Loan portfolio</strong></div>
+      <div style="height: 220px;"><canvas id="portfolioChart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <a href="{% url 'member_rankings' %}" class="btn btn-primary btn-block">
+        🏆 View member rankings
+      </a>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  const GREEN = "#2E8B57", BLUE = "#0E7490", YELLOW = "#F59E0B", RED = "#DC2626";
+
+  new Chart(document.getElementById("savingsChart"), {
+    type: "line",
+    data: {
+      labels: {{ savings_trend_labels|safe }},
+      datasets: [{
+        label: "Savings",
+        data: {{ savings_trend_data|safe }},
+        borderColor: GREEN,
+        backgroundColor: "rgba(46,139,87,0.15)",
+        fill: true,
+        tension: 0.3,
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  new Chart(document.getElementById("growthChart"), {
+    type: "bar",
+    data: {
+      labels: {{ growth_labels|safe }},
+      datasets: [{ label: "New members", data: {{ growth_data|safe }}, backgroundColor: BLUE }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  new Chart(document.getElementById("portfolioChart"), {
+    type: "doughnut",
+    data: {
+      labels: ["Active", "Paid", "Pending", "Defaulted"],
+      datasets: [{
+        data: [{{ portfolio.active }}, {{ portfolio.paid }}, {{ portfolio.pending }}, {{ portfolio.defaulted }}],
+        backgroundColor: [GREEN, BLUE, YELLOW, RED],
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+</script>
+{% endblock %}

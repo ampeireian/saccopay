@@ -1,0 +1,117 @@
+{% extends "base/base.html" %}
+{% block title %}Send SMS · SaccoPay{% endblock %}
+{% block page_title %}Send SMS{% endblock %}
+
+{% block content %}
+  {% if results %}
+    <div class="card" style="margin-bottom: 24px;">
+      <div class="card-header">
+        <h2 class="card-title">Send results</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Phone</th>
+              <th>Status</th>
+              <th>Provider response</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for member, log in results %}
+              <tr>
+                <td>{{ member.full_name }}</td>
+                <td class="mono">{{ log.phone|default:member.phone_number }}</td>
+                <td>
+                  {% if log.status == "SENT" %}<span class="badge badge-green">{{ log.status }}</span>
+                  {% elif log.status == "FAILED" %}<span class="badge badge-red">{{ log.status }}</span>
+                  {% elif log.status == "SKIPPED" %}<span class="badge badge-yellow">{{ log.status }}</span>
+                  {% else %}<span class="badge">{{ log.status }}</span>{% endif %}
+                </td>
+                <td class="muted" style="font-size: 12px;">
+                  {% if log.status == "SENT" %}
+                    message_id: <span class="mono">{{ log.message_id|default:"—" }}</span>
+                    {% if log.cost %} · cost {{ log.cost }}{% endif %}
+                  {% elif log.error %}
+                    {{ log.error|truncatechars:180 }}
+                  {% else %}—{% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="grid-cols-2">
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Compose</h2></div>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger mb-4">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+
+        <div class="form-field">
+          <label for="id_recipient">Send to *</label>
+          <select name="recipient" id="id_recipient" class="select">
+            {% for value, label in form.recipient.field.choices %}
+              <option value="{{ value }}" {% if form.recipient.value|default:'' == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          {% if form.recipient.errors %}<div class="error">{{ form.recipient.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="id_body">Message *</label>
+          <textarea name="body" id="id_body" class="textarea" rows="4" maxlength="300" required
+                    placeholder="e.g. Your savings deposit was adjusted. Contact the treasurer.">{{ form.body.value|default:'' }}</textarea>
+          <div class="hint">Max 300 chars. The SACCO name is prepended automatically.</div>
+          {% if form.body.errors %}<div class="error">{{ form.body.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="alert alert-info" style="margin-bottom: 16px;">
+          ℹ Each SMS is logged. If you select <strong>All members</strong>, sending is batched — expect it to take a while for large SACCOs.
+        </div>
+
+        <button type="submit" class="btn btn-primary"
+                onclick="return confirm('Send this SMS?');">
+          Send SMS
+        </button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Recent custom SMS</h2>
+        <a href="{% url 'sms_log' %}" class="btn btn-sm btn-ghost">Full log →</a>
+      </div>
+      {% if recent %}
+        <table class="table" style="font-size: 13px;">
+          <thead><tr><th>When</th><th>Phone</th><th>Message</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for l in recent %}
+              <tr>
+                <td>{{ l.created_at|date:"d M H:i" }}</td>
+                <td class="mono">{{ l.phone }}</td>
+                <td>{{ l.message|truncatechars:40 }}</td>
+                <td>
+                  {% if l.status == "SENT" %}<span class="badge badge-green">{{ l.status }}</span>
+                  {% elif l.status == "FAILED" %}<span class="badge badge-red">{{ l.status }}</span>
+                  {% elif l.status == "SKIPPED" %}<span class="badge badge-yellow">{{ l.status }}</span>
+                  {% else %}<span class="badge">{{ l.status }}</span>{% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state" style="padding: 24px;">
+          <div class="title">No custom SMS yet</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

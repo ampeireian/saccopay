@@ -1,0 +1,72 @@
+{% extends "base/base_member.html" %}
+{% block title %}Rankings · SaccoPay{% endblock %}
+
+{% block content %}
+  <div class="member-header">
+    <div class="sub">{{ sacco.name }}</div>
+    <h1 style="margin: 4px 0; font-size: 1.375rem;">Member rankings</h1>
+  </div>
+
+  <div style="padding: 0 16px;">
+    {% if my_row %}
+      <div class="card" style="margin-bottom: 16px; background: linear-gradient(135deg, var(--green-700), var(--green-500)); color: #fff; border: none;">
+        <div style="font-size: 12px; opacity: .85;">Your position</div>
+        <div style="font-size: 2rem; font-weight: 700; margin-top: 4px;">#{{ my_row.rank }}</div>
+        <div style="font-size: 13px; opacity: .9; margin-top: 4px;">
+          {{ my_row.badge }} · UGX {{ my_row.balance|floatformat:0 }}
+        </div>
+        <div style="font-size: 12px; opacity: .75; margin-top: 8px;">
+          of {{ total_members }} members
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-header" style="margin-bottom: 12px;">
+        <strong>Leaderboard</strong>
+      </div>
+      {% for r in rankings %}
+        <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border);{% if r.user.id == request.user.id %}background: var(--green-100);{% endif %}">
+          <div style="width: 32px; text-align: center; font-weight: 700; color: var(--text-muted);">
+            {% if r.rank == 1 %}🥇
+            {% elif r.rank == 2 %}🥈
+            {% elif r.rank == 3 %}🥉
+            {% else %}{{ r.rank }}{% endif %}
+          </div>
+          <div style="flex: 1;">
+            <div style="font-weight: 600;">
+              {{ r.user.full_name }}
+              {% if r.user.id == request.user.id %}<span class="badge" style="margin-left: 4px;">You</span>{% endif %}
+            </div>
+            <div style="font-size: 12px; color: var(--text-muted);">
+              {{ r.user.member_number|default:"—" }}
+            </div>
+          </div>
+          <div style="text-align: right;">
+            <span class="badge {{ r.badge_class }}">{{ r.badge }}</span>
+            <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+              {% if r.user.id == request.user.id %}
+                UGX {{ r.balance|floatformat:0 }}
+              {% else %}
+                🔒 hidden
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="empty-state">
+          <div class="icon">🏆</div>
+          <div class="title">No members yet</div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="card" style="margin-top: 16px; font-size: 12px; color: var(--text-muted);">
+      <strong>About rankings</strong>
+      <p style="margin-top: 6px;">
+        Members are ranked by total savings. Amounts are private — only you see your own balance.
+        Badges: Bronze &lt; UGX 50k · Silver &lt; 200k · Gold &lt; 500k · Platinum ≥ 500k.
+      </p>
+    </div>
+  </div>
+{% endblock %}

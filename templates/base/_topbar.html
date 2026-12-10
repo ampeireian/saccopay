@@ -1,0 +1,10 @@
+<header class="topbar">
+  <div class="title">{% block page_title %}{% endblock %}</div>
+  <div class="user-chip">
+    <div class="avatar">{{ request.user.full_name|default:request.user.get_username|slice:":1"|upper }}</div>
+    <div>
+      <div style="font-weight:600;">{{ request.user.full_name|default:request.user.get_username }}</div>
+      <small>{{ request.user.get_role_display }}{% if request.user.sub_role %} · {{ request.user.get_sub_role_display }}{% endif %}</small>
+    </div>
+  </div>
+</header>

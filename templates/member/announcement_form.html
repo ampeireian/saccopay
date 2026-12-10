@@ -1,0 +1,43 @@
+{% extends "base/base_member.html" %}
+{% block title %}Post announcement · SaccoPay{% endblock %}
+
+{% block content %}
+  <div class="member-header">
+    <div class="sub">{{ sacco.name }}</div>
+    <h1 style="margin: 4px 0; font-size: 1.375rem;">Post announcement</h1>
+    <div class="sub">Your name and member number will be attached.</div>
+  </div>
+
+  <div style="padding: 0 16px;">
+    <div class="card">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger mb-4">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+
+        <div class="form-field">
+          <label for="id_title">Title *</label>
+          {{ form.title }}
+          {% if form.title.errors %}<div class="error">{{ form.title.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="form-field">
+          <label for="id_tag">Tag</label>
+          {{ form.tag }}
+        </div>
+
+        <div class="form-field">
+          <label for="id_body">Message *</label>
+          {{ form.body }}
+          {% if form.body.errors %}<div class="error">{{ form.body.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div style="display: flex; gap: 8px;">
+          <a href="{% url 'member_announcements' %}" class="btn btn-secondary" style="flex: 1;">Cancel</a>
+          <button type="submit" class="btn btn-primary" style="flex: 2;">Post announcement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

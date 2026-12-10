@@ -1,0 +1,86 @@
+/* ==========================================================================
+   SaccoPay Design Tokens — Green / Yellow / White / Light Blue
+   ========================================================================== */
+:root {
+  /* Greens — primary brand */
+  --green-900: #0F3D1F;
+  --green-700: #1E6F3A;
+  --green-500: #2E8B57;
+  --green-100: #E8F5EC;
+
+  /* Yellows — loans, warnings, grace */
+  --yellow-700: #B45309;
+  --yellow-500: #F59E0B;
+  --yellow-100: #FEF3C7;
+
+  /* Light blues — info, savings stats */
+  --blue-700: #0E7490;
+  --blue-500: #06B6D4;
+  --blue-100: #CFFAFE;
+
+  /* Neutrals */
+  --white: #FFFFFF;
+  --gray-50: #F9FAFB;
+  --gray-200: #E5E7EB;
+  --gray-500: #6B7280;
+  --gray-900: #111827;
+
+  /* Red — destructive, lockout */
+  --red-500: #DC2626;
+  --red-100: #FEE2E2;
+
+  /* Semantic aliases */
+  --bg: var(--gray-50);
+  --surface: var(--white);
+  --text: var(--gray-900);
+  --text-muted: var(--gray-500);
+  --border: var(--gray-200);
+  --primary: var(--green-700);
+  --primary-hover: var(--green-900);
+  --primary-soft: var(--green-100);
+  --accent-warn: var(--yellow-500);
+  --accent-warn-soft: var(--yellow-100);
+  --accent-info: var(--blue-500);
+  --accent-info-soft: var(--blue-100);
+  --danger: var(--red-500);
+  --danger-soft: var(--red-100);
+
+  /* Typography */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, sans-serif;
+  --font-size-base: 14px;
+  --line-height-base: 1.5;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  /* Spacing scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+
+  /* Elevation */
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-modal: 0 20px 40px rgba(0, 0, 0, 0.15);
+
+  /* Focus ring */
+  --ring: 0 0 0 3px rgba(46, 139, 87, 0.25);
+
+  /* Layout */
+  --sidebar-width: 248px;
+  --topbar-height: 60px;
+  --content-max: 1280px;
+}

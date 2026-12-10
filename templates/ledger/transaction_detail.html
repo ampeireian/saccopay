@@ -1,0 +1,65 @@
+{% extends "base/base.html" %}
+{% block title %}Transaction · SaccoPay{% endblock %}
+{% block page_title %}Transaction{% endblock %}
+
+{% block content %}
+  <div class="card" style="max-width: 720px; margin-bottom: 24px;">
+    <div class="kpi-grid" style="margin-bottom: 24px;">
+      <div class="kpi {% if txn.type == 'WITHDRAWAL' %}accent-red{% else %}accent-green{% endif %}">
+        <div class="label">{{ txn.get_type_display }}</div>
+        <div class="value">UGX {{ txn.amount|floatformat:0 }}</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Member</div>
+        <div class="value" style="font-size: 1rem;">{{ txn.member.full_name }}</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Date</div>
+        <div class="value" style="font-size: 1rem;">{{ txn.occurred_on|date:"d M Y" }}</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Method</div>
+        <div class="value" style="font-size: 1rem;">{{ txn.get_method_display }}</div>
+      </div>
+    </div>
+
+    <div class="grid-cols-2">
+      <div><small class="muted">Reference</small><br><span class="mono">{{ txn.reference }}</span></div>
+      <div><small class="muted">Recorded by</small><br>{{ txn.recorded_by.full_name|default:"—" }}</div>
+    </div>
+
+    {% if txn.notes %}
+      <div class="mt-4"><small class="muted">Notes</small><br>{{ txn.notes }}</div>
+    {% endif %}
+
+    {% if txn.is_reversal %}
+      <div class="alert alert-warn mt-4">
+        ⚠ This row is a reversal of transaction #{{ txn.reversal_of.id }}.
+      </div>
+    {% elif txn.reversed_by.exists %}
+      <div class="alert alert-warn mt-4">
+        ⚠ This transaction has been reversed.
+      </div>
+    {% endif %}
+  </div>
+
+  {% if request.user.sub_role == "TREASURER" and not txn.is_reversal and not txn.reversed_by.exists %}
+    <div class="card" style="max-width: 720px;">
+      <div class="card-header">
+        <h2 class="card-title">Reverse this transaction</h2>
+      </div>
+      <p class="muted">Reversals create a new immutable row. The original is never edited.</p>
+      <form method="post" action="{% url 'transaction_reverse' txn.id %}">
+        {% csrf_token %}
+        <div class="form-field">
+          <label for="id_reverse_reason">Reason *</label>
+          {{ reverse_form.reason }}
+        </div>
+        <button type="submit" class="btn btn-danger"
+                onclick="return confirm('Reverse this transaction?');">
+          Reverse
+        </button>
+      </form>
+    </div>
+  {% endif %}
+{% endblock %}
